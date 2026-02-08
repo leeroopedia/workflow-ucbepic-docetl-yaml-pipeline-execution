@@ -1,0 +1,27 @@
+[
+  {
+    "product_name": "ErgoDesk Pro Standing Desk",
+    "review_text": "I've been using this standing desk for 3 months now. The motorized height adjustment is smooth and quiet. Build quality is excellent - very sturdy with no wobble at standing height. My only complaint is that the cable management tray is too small for all my cables. The desktop surface scratches easily, so I'd recommend a desk pad.",
+    "rating": 4
+  },
+  {
+    "product_name": "CloudRest Memory Foam Pillow",
+    "review_text": "This pillow completely changed my sleep quality. The memory foam contours perfectly to my neck and I wake up without any stiffness. It does sleep a bit warm though, even with the cooling gel layer they advertise. Also the pillow took about 3 days to fully expand from the vacuum packaging.",
+    "rating": 5
+  },
+  {
+    "product_name": "BrewMaster 3000 Coffee Maker",
+    "review_text": "Great coffee maker for the price. It brews a perfect cup every time and the programmable timer means I wake up to fresh coffee. The water reservoir is easy to fill and clean. However, the carafe drips when pouring and the machine is quite loud during brewing. The included instructions were confusing.",
+    "rating": 4
+  },
+  {
+    "product_name": "ErgoDesk Pro Standing Desk",
+    "review_text": "Overpriced for what you get. The desk itself is fine but the assembly instructions are terrible - took me 4 hours. The motor makes a slight grinding noise after a month of use. Customer service was responsive though and sent a replacement motor quickly. Height memory presets are a nice touch.",
+    "rating": 3
+  },
+  {
+    "product_name": "CloudRest Memory Foam Pillow",
+    "review_text": "Not for me. The pillow is too firm and doesn't suit side sleepers well. The memory foam has a chemical smell that took over a week to dissipate. On the plus side, the removable cover is high quality and machine washable. Would recommend for back sleepers only.",
+    "rating": 2
+  }
+]

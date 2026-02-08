@@ -1,0 +1,67 @@
+# DocETL Pipeline: Document Classification
+#
+# A simple pipeline that classifies documents into categories
+# and filters out low-confidence results.
+#
+# Usage:
+#   python scripts/run_pipeline.py config/examples/document_classification.yaml
+#
+# Prerequisites:
+#   - Set OPENAI_API_KEY in .env file
+#   - Place input data at examples/data/sample_documents.json
+
+default_model: gpt-4o-mini
+
+datasets:
+  documents:
+    type: file
+    path: "examples/data/sample_documents.json"
+
+operations:
+  - name: classify
+    type: map
+    prompt: |
+      Classify the following document into one of these categories:
+      - technology
+      - business
+      - science
+      - health
+      - politics
+      - entertainment
+      - sports
+
+      Also provide a confidence score (0.0 to 1.0).
+
+      Document title: {{ input.title }}
+      Document text: {{ input.text }}
+    output:
+      schema:
+        category: str
+        confidence: float
+        reasoning: str
+
+  - name: filter_low_confidence
+    type: filter
+    prompt: |
+      Should this classification be kept? It should be kept only if
+      the classification seems reasonable for the given document.
+
+      Title: {{ input.title }}
+      Classified as: {{ input.category }}
+      Confidence: {{ input.confidence }}
+      Reasoning: {{ input.reasoning }}
+    output:
+      schema:
+        keep: bool
+
+pipeline:
+  steps:
+    - name: classification
+      input: documents
+      operations:
+        - classify
+        - filter_low_confidence
+
+  output:
+    type: file
+    path: "output/classified_documents.json"

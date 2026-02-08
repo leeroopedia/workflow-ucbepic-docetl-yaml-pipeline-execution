@@ -1,0 +1,100 @@
+# DocETL Pipeline: Product Review Analysis
+#
+# This pipeline analyzes product reviews to extract themes,
+# resolve duplicates, and aggregate insights across products.
+#
+# Usage:
+#   python scripts/run_pipeline.py config/examples/product_reviews.yaml
+#
+# Prerequisites:
+#   - Set OPENAI_API_KEY in .env file
+#   - Place input data at examples/data/sample_reviews.json
+
+default_model: gpt-4o-mini
+
+system_prompt:
+  dataset_description: a collection of product reviews from an online store
+  persona: a product analyst identifying customer sentiment and recurring themes
+
+datasets:
+  reviews:
+    type: file
+    path: "examples/data/sample_reviews.json"
+
+operations:
+  - name: extract_themes
+    type: map
+    prompt: |
+      Analyze the following product review and extract the key themes
+      mentioned by the reviewer. For each theme, determine the sentiment
+      (positive, negative, or mixed).
+
+      Product: {{ input.product_name }}
+      Review: {{ input.review_text }}
+
+      Identify 1-5 key themes from this review.
+    output:
+      schema:
+        themes: "list[{theme: str, sentiment: str, detail: str}]"
+
+  - name: flatten_themes
+    type: unnest
+    unnest_key: themes
+    recursive: true
+    depth: 2
+
+  - name: deduplicate_themes
+    type: resolve
+    comparison_prompt: |
+      Are these two themes essentially the same concept?
+
+      Theme 1: {{ input1.theme }}
+      Detail 1: {{ input1.detail }}
+
+      Theme 2: {{ input2.theme }}
+      Detail 2: {{ input2.detail }}
+    resolution_prompt: |
+      Given these related themes, provide a single consolidated theme name:
+
+      {% for input in inputs %}
+      - {{ input.theme }}: {{ input.detail }}
+      {% endfor %}
+    output:
+      schema:
+        theme: str
+
+  - name: summarize_by_theme
+    type: reduce
+    reduce_key: theme
+    prompt: |
+      Summarize the following customer feedback for the theme "{{ inputs[0].theme }}":
+
+      {% for item in inputs %}
+      - Product: {{ item.product_name }} | Sentiment: {{ item.sentiment }}
+        Detail: {{ item.detail }}
+      {% endfor %}
+
+      Provide:
+      1. An overall summary of customer opinions on this theme
+      2. The balance of positive vs negative sentiment
+      3. Specific product mentions
+    output:
+      schema:
+        theme_summary: str
+        sentiment_balance: str
+        products_mentioned: "list[str]"
+
+pipeline:
+  steps:
+    - name: analyze_reviews
+      input: reviews
+      operations:
+        - extract_themes
+        - flatten_themes
+        - deduplicate_themes
+        - summarize_by_theme
+
+  output:
+    type: file
+    path: "output/theme_analysis.json"
+    intermediate_dir: "output/intermediates"
